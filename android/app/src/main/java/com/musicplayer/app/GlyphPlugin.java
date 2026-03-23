@@ -45,16 +45,23 @@ public class GlyphPlugin extends Plugin {
         }
 
         try {
-            // Create a frame to light up the center ring (assuming channel 1 or similar)
-            // Note: Exact channel IDs depend on the Nothing device model (1, 2, or 2a)
+            // Explicitly turn on channel "A" at full brightness (255)
             GlyphFrame frame = glyphManager.getGlyphFrameBuilder()
+                    .buildChannel("A", 255)
                     .build();
             
-            // Example: Light up all LEDs for a pulse effect
-            // In a real app, you would target specific channels
             glyphManager.display(frame);
             
-            // Wait a bit then clear or just resolve
+            // Turn off the lights after 100ms to create a strobe/pulse effect
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (glyphManager != null) {
+                        glyphManager.turnOff();
+                    }
+                }
+            }, 100);
+            
             call.resolve();
         } catch (Exception e) {
             call.reject("Failed to trigger pulse: " + e.getMessage());
